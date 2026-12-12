@@ -1,6 +1,6 @@
 # MartLLM Studio
 
-**Live:** <https://martllm-studio.pages.dev>
+**Live:** <https://martllm.pages.dev>
 
 A static, bring-your-own-key chat app for [MartLLM](https://martllm.com). Use one
 `ull_…` key with every chat model on the marketplace, stream replies, and switch models
@@ -85,8 +85,8 @@ The site is `public/`. Any static host works.
 **Via Wrangler:**
 
 ```bash
-npx wrangler pages project create martllm-studio --production-branch main
-npx wrangler pages deploy public --project-name martllm-studio --branch main
+npx wrangler pages project create martllm --production-branch main --force
+npx wrangler pages deploy public --project-name martllm --branch main
 ```
 
 ### Vercel
