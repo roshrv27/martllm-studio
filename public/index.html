@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0d0f" />
+    <meta
+      name="description"
+      content="A tiny, local chat UI for MartLLM with live model switching."
+    />
+    <title>MartLLM Studio</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="MartLLM Studio home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="9" fill="url(#brandGradient)" />
+              <path
+                d="M9 23V9.5l7 8.2 7-8.2V23"
+                stroke="#1a1305"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <defs>
+                <linearGradient id="brandGradient" x1="3" y1="1" x2="29" y2="31">
+                  <stop stop-color="#ffd98a" />
+                  <stop offset="0.55" stop-color="#f6b84c" />
+                  <stop offset="1" stop-color="#e18a2a" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">Mart</span>
+            <span class="brand-sub">LLM studio</span>
+          </span>
+        </a>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="model-switch"
+            id="modelButton"
+            aria-haspopup="dialog"
+            aria-controls="modelDialog"
+            title="Change model (⌘K)"
+          >
+            <span class="provider-dot" id="modelDot" aria-hidden="true"></span>
+            <span class="model-switch-copy">
+              <span class="model-switch-label">Model</span>
+              <span class="model-switch-name" id="modelName">Loading…</span>
+            </span>
+            <svg class="chev" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 6.5 8 10.5l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button type="button" class="key-badge" id="keyBadge" title="API key settings">
+            <span class="key-dot" id="keyDot"></span>
+            <span id="keyBadgeText">Checking key</span>
+          </button>
+
+          <span class="topbar-divider" aria-hidden="true"></span>
+
+          <button type="button" class="icon-btn" id="newChatBtn" title="New chat (⌘⇧O)" aria-label="New chat">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-controls="settingsDialog">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M10 7.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M16.1 11.7a1.4 1.4 0 0 0 .28 1.54l.05.05-1.42 1.42-.05-.05a1.4 1.4 0 0 0-1.54-.28 1.4 1.4 0 0 0-.85 1.28v.07h-2v-.07a1.4 1.4 0 0 0-.85-1.28 1.4 1.4 0 0 0-1.54.28l-.05.05-1.42-1.42.05-.05a1.4 1.4 0 0 0 .28-1.54 1.4 1.4 0 0 0-1.28-.85H5.2v-2h.07a1.4 1.4 0 0 0 1.28-.85 1.4 1.4 0 0 0-.28-1.54l-.05-.05 1.42-1.42.05.05a1.4 1.4 0 0 0 1.54.28 1.4 1.4 0 0 0 .85-1.28V4h2v.07a1.4 1.4 0 0 0 .85 1.28 1.4 1.4 0 0 0 1.54-.28l.05-.05 1.42 1.42-.05.05a1.4 1.4 0 0 0-.28 1.54 1.4 1.4 0 0 0 1.28.85h.07v2h-.07a1.4 1.4 0 0 0-1.28.85Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="chat-area" id="chatArea">
+          <section class="welcome" id="welcome">
+            <div class="hero">
+              <p class="eyebrow"><span class="eyebrow-dot"></span> MartLLM playground</p>
+              <h1>One key.<br /><em>Every model.</em></h1>
+              <p class="hero-sub">
+                Prompt any model on the mart — and switch models mid-conversation
+                whenever you like. Your key stays the same.
+              </p>
+
+              <p class="using-line">
+                Using
+                <button type="button" class="text-model" id="welcomeModel" aria-haspopup="dialog">
+                  <span id="welcomeModelName">…</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 6.5 8 10.5l4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </p>
+
+              <div class="suggestions" aria-label="Example prompts">
+                <button type="button" class="suggestion" data-prompt="Explain how transformer models learn, in plain English with a simple analogy.">
+                  <span class="suggestion-icon" aria-hidden="true">✦</span>
+                  <span>Explain transformers<br /><small>in plain English</small></span>
+                </button>
+                <button type="button" class="suggestion" data-prompt="Write a short, punchy launch tweet for a tiny AI chat app that lets people switch between models mid-conversation.">
+                  <span class="suggestion-icon" aria-hidden="true">✎</span>
+                  <span>Write a launch tweet<br /><small>for a tiny AI app</small></span>
+                </button>
+                <button type="button" class="suggestion" data-prompt="Compare Postgres and SQLite for a side project. Give me a short recommendation with trade-offs.">
+                  <span class="suggestion-icon" aria-hidden="true">⇄</span>
+                  <span>Compare Postgres &amp; SQLite<br /><small>for a side project</small></span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="chat" id="chat" aria-live="polite" aria-label="Conversation"></section>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer-inner">
+            <div class="key-notice" id="keyNotice" hidden>
+              <span class="key-notice-icon" aria-hidden="true">!</span>
+              <p><strong>Add your MartLLM key</strong> to start chatting — it stays in this browser and goes straight to MartLLM.</p>
+              <button type="button" id="keyNoticeBtn" class="small-btn">Add key</button>
+            </div>
+
+            <form class="composer" id="composerForm">
+              <label class="sr-only" for="promptInput">Message</label>
+              <textarea
+                id="promptInput"
+                name="prompt"
+                rows="1"
+                placeholder="Ask anything…"
+                autocomplete="off"
+                spellcheck="true"
+              ></textarea>
+
+              <div class="composer-foot">
+                <div class="composer-tools">
+                  <button
+                    type="button"
+                    class="model-pill"
+                    id="composerModelBtn"
+                    aria-haspopup="dialog"
+                    aria-controls="modelDialog"
+                    title="Change model (⌘K)"
+                  >
+                    <span class="provider-dot" id="composerModelDot" aria-hidden="true"></span>
+                    <span class="model-pill-name" id="composerModelName">Loading…</span>
+                    <svg class="chev" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4 6.5 8 10.5l4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <span class="shortcut-hint" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+                </div>
+
+                <div class="composer-actions">
+                  <span class="send-hint" id="sendHint">↵ to send</span>
+                  <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message" title="Send">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <button type="button" class="stop-btn" id="stopBtn" hidden>
+                    <span class="stop-square" aria-hidden="true"></span>
+                    Stop
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <p class="privacy-line">
+              <span class="lock" aria-hidden="true">⌁</span>
+              Your key stays in this browser and is sent only to MartLLM.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Model picker -->
+    <dialog class="dialog dialog--models" id="modelDialog" aria-labelledby="modelDialogTitle">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Model library</p>
+          <h2 id="modelDialogTitle">Choose a model</h2>
+        </div>
+        <button type="button" class="icon-btn close-btn" data-close-dialog aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m5.5 5.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="model-search">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="m13 13 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <input
+          type="text"
+          id="modelSearch"
+          placeholder="Search by name, provider, or model ID…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search models"
+        />
+        <kbd>Esc</kbd>
+      </div>
+
+      <div class="model-list-head">
+        <span id="modelCount">Loading models…</span>
+        <span>USD per 1M tokens · in / out</span>
+      </div>
+
+      <div class="model-list" id="modelList" role="listbox" aria-label="Available models"></div>
+
+      <div class="model-dialog-foot">
+        <label for="customModelInput">Use any model ID</label>
+        <div class="custom-row">
+          <input
+            type="text"
+            id="customModelInput"
+            placeholder="provider/model-id"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="small-btn" id="useCustomModel">Use model</button>
+        </div>
+        <p class="foot-note">Star a model to pin it to the top. Your choice is remembered on this device.</p>
+      </div>
+    </dialog>
+
+    <!-- Settings -->
+    <dialog class="dialog dialog--settings" id="settingsDialog" aria-labelledby="settingsTitle">
+      <form id="settingsForm" novalidate>
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Settings</p>
+            <h2 id="settingsTitle">Your setup</h2>
+          </div>
+          <button type="button" class="icon-btn close-btn" data-close-dialog aria-label="Close">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m5.5 5.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="settings-body">
+          <section class="settings-section">
+            <div class="section-title">
+              <h3>API key</h3>
+              <span class="status-pill" id="keyStatus"><span></span> Checking…</span>
+            </div>
+            <p class="section-note">
+              Your key is stored only in this browser and sent directly to MartLLM.
+              This site has no backend and never receives it.
+            </p>
+            <div class="field">
+              <label for="apiKeyInput">MartLLM key</label>
+              <div class="key-input-row">
+                <input
+                  type="password"
+                  id="apiKeyInput"
+                  placeholder="ull_…"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button type="button" class="ghost-btn" id="toggleKeyVisibility">Show</button>
+              </div>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="rememberKey" checked />
+              <span>Remember this key on this device</span>
+            </label>
+          </section>
+
+          <section class="settings-section">
+            <div class="section-title">
+              <h3>Active model</h3>
+            </div>
+            <button type="button" class="settings-model" id="settingsModelBtn" aria-haspopup="dialog">
+              <span class="provider-dot" id="settingsModelDot" aria-hidden="true"></span>
+              <span class="settings-model-copy">
+                <span id="settingsModelName">…</span>
+                <code id="settingsModelId">…</code>
+              </span>
+              <span class="small-btn">Change</span>
+            </button>
+            <p class="mini-note">The active model is remembered for your next visit. You can also switch it mid-chat.</p>
+          </section>
+
+          <section class="settings-section">
+            <div class="section-title">
+              <h3>Generation</h3>
+            </div>
+            <div class="field">
+              <label for="systemPromptInput">System prompt <span class="optional">optional</span></label>
+              <textarea
+                id="systemPromptInput"
+                rows="3"
+                placeholder="You are a concise, helpful assistant…"
+              ></textarea>
+            </div>
+            <div class="field">
+              <div class="range-label">
+                <label for="temperatureInput">Temperature</label>
+                <span class="range-value">
+                  <output id="temperatureValue" for="temperatureInput">provider default</output>
+                  <button type="button" class="reset-link" id="temperatureReset" hidden>reset</button>
+                </span>
+              </div>
+              <input type="range" id="temperatureInput" min="0" max="2" step="0.1" />
+              <div class="range-scale" aria-hidden="true"><span>precise</span><span>creative</span></div>
+            </div>
+            <div class="field field--split">
+              <div>
+                <label for="maxTokensInput">Max output tokens <span class="optional">optional</span></label>
+                <input type="number" id="maxTokensInput" min="1" max="1000000" placeholder="Provider default" />
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section settings-section--meta">
+            <p>Endpoint <code id="baseUrlText">https://api.martllm.com/v1</code></p>
+            <p>Models <span id="settingsModelCount">—</span> · <span id="settingsKeySource">—</span></p>
+          </section>
+        </div>
+
+        <div class="dialog-foot">
+          <button type="button" class="danger-link" id="clearKeyBtn">Clear saved key</button>
+          <div class="dialog-foot-actions">
+            <button type="button" class="ghost-btn" data-close-dialog>Cancel</button>
+            <button type="submit" class="primary-btn">Save changes</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <noscript>
+      <p style="padding: 24px; color: #f2efe9; background: #0c0d0f">
+        MartLLM Studio needs JavaScript enabled.
+      </p>
+    </noscript>
+
+    <script src="/js/config.js" defer></script>
+    <script src="/js/markdown.js" defer></script>
+    <script src="/js/core.js" defer></script>
+    <script src="/js/models.js" defer></script>
+    <script src="/js/chat-ui.js" defer></script>
+    <script src="/js/chat.js" defer></script>
+    <script src="/js/app.js" defer></script>
+  </body>
+</html>

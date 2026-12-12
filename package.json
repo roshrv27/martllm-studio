@@ -1,0 +1,13 @@
+{
+  "name": "martllm-studio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A static, bring-your-own-key chat UI for MartLLM with live model switching.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
